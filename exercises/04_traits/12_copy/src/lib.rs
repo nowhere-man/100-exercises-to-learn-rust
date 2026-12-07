@@ -39,7 +39,9 @@ struct MyStruct {
     field: u32,
 }
 
-
+实现 Copy  → 必须先实现 Clone
+实现 Clone → 不一定有资格实现 Copy
+Clone 表示“有一个显式创建副本的方法”；Copy 额外表示“直接复制这些位也安全”。 后一个条件比前一个严格得多。
  */
 
 use std::ops::Add;

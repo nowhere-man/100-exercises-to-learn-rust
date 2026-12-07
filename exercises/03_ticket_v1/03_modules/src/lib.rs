@@ -15,7 +15,7 @@ src/<module>/mod.rs
 如果你的模块是另一个模块的子模块，文件应命名为：
 [..]/<parent_module>/<module>.rs
 [..]/<module>/mod.rs
-比如，如果是animals的子模块，那么src/animals/dog.rs或src/og/mod.rs。
+比如，如果是animals的子模块，那么src/animals/dog.rs或src/dog/mod.rs。
 
 项路径和use语句:同一模块里的项可以直接访问，不需要特别语法。直接用它们的名字就行。
 

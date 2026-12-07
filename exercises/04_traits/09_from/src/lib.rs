@@ -21,11 +21,15 @@ Deref 不是“两个类型可以任意互转”，而是允许通过一个类�
 
 
 Rust标准库为**可转换**定义了两个特性：From和Into，位于std::convert`模块中。
-pub trait From<T> {
-    fn from(value: T) -> Self;}
+trait From<Source>: Sized {
+    fn from(value: Source) -> Self;
+}
 
-pub trait<T> {
-    fn into(self) -> T;}
+trait Into<Target>: Sized {
+    fn into(self) -> Target;
+}
+重点：From是给target调用的，Into是给source调用的。
+
 这些定义展示了我们之前未见过的几个概念：Supertrait、泛型和隐式约束。我们先来拆解这些。
 Supertrait / Subtrait： From: Sized语法意味着From是一个SubtraitSized：任何实现了From的类型也必须实现Sized。或者可以说Sized是From的Supertrait。
 泛型：From和Into都是泛型特性。它们带有一个参数T，代表转换的类型。T是一个占位符，实际类型，将在实现或使用特性时指定。
