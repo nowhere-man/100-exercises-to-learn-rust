@@ -10,3 +10,6 @@ resolver = "2"
 # regardless of the "global" setting for `overflow-checks` on the `dev` profile.
 [profile.dev.package.overflow]
 overflow-checks = false
+
+[profile.dev.package.clone]
+overflow-checks = false
