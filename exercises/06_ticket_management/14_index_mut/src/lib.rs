@@ -1,15 +1,38 @@
 // 学习笔记：docs/06_ticket_management/14_index_mut/learning.md
 // 测试命令： cargo test --manifest-path exercises/06_ticket_management/14_index_mut/Cargo.toml
 
+/*
+如果你想允许可变性，就需要实现 IndexMut 特质。
+
+// 略微简化的版本
+pub trait IndexMut<Idx>: Index<Idx> {
+    // 必须实现的方法
+    fn index_mut(&mut self, index: Idx) -> &mut Self::Output;
+}
+
+*/
+
 // TODO: Implement `IndexMut<&TicketId>` and `IndexMut<TicketId>` for `TicketStore`.
 
-use std::ops::Index;
+use std::ops::{Index, IndexMut};
 use ticket_fields::{TicketDescription, TicketTitle};
 
 #[derive(Clone)]
 pub struct TicketStore {
     tickets: Vec<Ticket>,
     counter: u64,
+}
+
+impl IndexMut<TicketId> for TicketStore {
+    fn index_mut(&mut self, index: TicketId) -> &mut Self::Output {
+        self.get_mut(index).expect("ticket ID not found.")
+    }
+}
+
+impl IndexMut<&TicketId> for TicketStore {
+    fn index_mut(&mut self, index: &TicketId) -> &mut Self::Output {
+        self.index_mut(*index)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -60,6 +83,11 @@ impl TicketStore {
     pub fn get(&self, id: TicketId) -> Option<&Ticket> {
         self.tickets.iter().find(|&t| t.id == id)
     }
+
+    pub fn get_mut(&mut self, id: TicketId) -> Option<&mut Ticket> {
+        self.tickets.iter_mut().find(|t| t.id == id)
+    }
+
 }
 
 impl Index<TicketId> for TicketStore {

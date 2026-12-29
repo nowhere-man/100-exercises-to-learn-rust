@@ -1,6 +1,31 @@
 // 学习笔记：docs/06_ticket_management/09_impl_trait_2/learning.md
 // 测试命令： cargo test --manifest-path exercises/06_ticket_management/09_impl_trait_2/Cargo.toml
 
+
+/*
+我们了解了如何使用 impl Trait 在不指定具体类型名称的情况下返回类型。同样的语法也可以用于参数位置：
+
+fn print_iter(iter: impl Iterator<Item = i32>) {
+    for i in iter {
+        println!("{}", i);
+    }
+}
+print_iter 函数接收一个 i32 类型的迭代器并打印每个元素。当在参数位置使用 impl Trait 时，它等同于带有特质界限的泛型参数：
+fn print_iter<T>(iter: T)
+where
+    T: Iterator<Item = i32>
+{
+    for i in iter {
+        println!("{}", i);
+    }
+}
+一般而言，相较于在参数位置使用 impl Trait，优先考虑使用泛型更为适宜。
+
+泛型允许调用者通过涡轮鱼语法（::<>）显式指定参数的类型，这对于消除类型歧义非常有用，而这是 impl Trait 所不具备的。
+
+*/
+
+
 // TODO: Rework the signature of `TicketStore::add_ticket` to use a generic type parameter rather
 //  than `impl Trait` syntax.
 
@@ -36,9 +61,18 @@ impl TicketStore {
     // that can be infallibly converted into a `Ticket`.
     // This can make it nicer to use the method, as it removes the syntax noise of `.into()`
     // from the calling site. It can worsen the quality of the compiler error messages, though.
-    pub fn add_ticket(&mut self, ticket: impl Into<Ticket>) {
+
+    // 这里的 impl Into<Ticket> 表示接受任意实现了 Into<Ticket> trait 的类型，即任何能够转换为 Ticket 的类型。
+
+    // pub fn add_ticket(&mut self, ticket: impl Into<Ticket>) {
+    //      self.tickets.push(ticket.into());
+    // }
+    pub fn add_ticket<T>(&mut self, ticket: T)
+    where T: Into<Ticket>
+    {
         self.tickets.push(ticket.into());
     }
+
 }
 
 #[cfg(test)]

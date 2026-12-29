@@ -11,6 +11,8 @@
 
 use ticket_fields::{TicketDescription, TicketTitle};
 
+use rand::Rng;
+
 #[derive(Clone)]
 pub struct TicketStore {
     tickets: Vec<Ticket>,
@@ -18,6 +20,12 @@ pub struct TicketStore {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TicketId(u64);
+
+impl From<u64> for TicketId {
+    fn from(value: u64) -> Self {
+       Self(value)
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ticket {
@@ -31,6 +39,20 @@ pub struct Ticket {
 pub struct TicketDraft {
     pub title: TicketTitle,
     pub description: TicketDescription,
+}
+
+impl From<TicketDraft> for Ticket {
+
+    fn from(value: TicketDraft) -> Self {
+        let mut rag = rand::thread_rng();
+        let rand_id: u64 = rag.gen();
+        Self {
+            id: rand_id.into(),
+            title: value.title,
+            description: value.description,
+            status: Status::ToDo
+        }
+    }
 }
 
 #[derive(Clone, Debug, Copy, PartialEq)]
@@ -47,8 +69,13 @@ impl TicketStore {
         }
     }
 
-    pub fn add_ticket(&mut self, ticket: Ticket) {
-        self.tickets.push(ticket);
+    pub fn add_ticket(&mut self, ticket: TicketDraft) -> TicketId {
+        self.tickets.push(ticket.into());
+        self.tickets.last().unwrap().id
+    }
+
+    pub fn get(&mut self, id: TicketId) -> Option<&Ticket> {
+        self.tickets.iter().find(|t| t.id == id)
     }
 }
 
@@ -76,7 +103,7 @@ mod tests {
             description: ticket_description(),
         };
         let id2 = store.add_ticket(draft2);
-        let ticket2 = store.get(id2).unwrap();
+        let _ticket2 = store.get(id2).unwrap();
 
         assert_ne!(id1, id2);
     }

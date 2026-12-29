@@ -1,7 +1,24 @@
 // 学习笔记：docs/06_ticket_management/13_index/learning.md
 // 测试命令： cargo test --manifest-path exercises/06_ticket_management/13_index/Cargo.toml
 
+/*
+// 略微简化的版本
+pub trait Index<Idx> {
+    type Output;
+
+    // 必须实现的方法
+    fn index(&self, index: Idx) -> &Self::Output;
+}
+它包含：
+    一个泛型参数 Idx，用于表示索引类型
+    一个关联类型 Output，表示通过索引获取的类型
+
+注意，index 方法并不返回一个 Option。其假设是如果你尝试访问不存在的元素，index 会像数组和向量索引那样 panic。
+*/
+
 // TODO: Implement `Index<&TicketId>` and `Index<TicketId>` for `TicketStore`.
+
+use std::ops::Index;
 
 use ticket_fields::{TicketDescription, TicketTitle};
 
@@ -11,8 +28,31 @@ pub struct TicketStore {
     counter: u64,
 }
 
+impl Index<TicketId> for TicketStore {
+    type Output = Ticket;
+
+    fn index(&self, index: TicketId) -> &Self::Output {
+        self.tickets.iter().find(|t| t.id == index).unwrap()
+    }
+}
+
+impl Index<&TicketId> for TicketStore {
+    type Output = Ticket;
+
+    fn index(&self, index: &TicketId) -> &Self::Output {
+        self.tickets.iter().find(|t| t.id == *index).unwrap()
+    }
+}
+
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TicketId(u64);
+
+impl From<u64> for TicketId {
+    fn from(value: u64) -> Self {
+       Self(value)
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ticket {
